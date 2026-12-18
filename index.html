@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic Dexterity</title>
+  <meta name="description" content="How can a coding agent coordinate two robotic hands? Explore five simulated tasks, frame-by-frame contact measurements and policy learning experiments with RevoHarness on RevoBench.">
+  <link rel="canonical" href="https://davidlxu.github.io/agenticdexterity-web/">
+  <meta property="og:title" content="Agentic Dexterity">
+  <meta property="og:description" content="From controller code to two-handed manipulation. Explore the experiments behind RevoHarness.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://davidlxu.github.io/agenticdexterity-web/">
+  <meta property="og:image" content="https://davidlxu.github.io/agenticdexterity-web/media/cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin.woff2" crossorigin>
+  <link rel="preload" as="image" href="media/cube.webp">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4.1" ry="9.4"/><path d="M3 12h18"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="2.6" stroke-linejoin="round" d="M6.8 4.8v14.4L19 12z"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  </svg>
+  <a class="skip" href="#experiments" data-zh="跳到实验回放">Skip to the experiments</a>
+  <main>
+  <div class="lead">
+    <header>
+      <div class="wrap nav">
+        <a class="brand" href="#top"><img src="mark.svg" width="34" height="34" alt="">RevoHarness</a>
+        <nav id="navigation" aria-label="Sections" data-label="页面章节">
+          <a href="#experiments" data-zh="实验回放">Experiments</a>
+          <a href="#method" data-zh="研究方法">Method</a>
+          <a href="#findings" data-zh="研究结果">Findings</a>
+        </nav>
+        <div class="links">
+          <button id="language" type="button"><svg class="ico" aria-hidden="true"><use href="#globe"/></svg><span data-zh="EN">中文</span></button>
+          <a class="benchmark" href="https://davidlxu.github.io/RevoBench-Web/">RevoBench <svg class="ico" aria-hidden="true"><use href="#out"/></svg></a>
+          <button id="menu" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Menu" data-label="菜单"><span></span><span></span></button>
+        </div>
+      </div>
+    </header>
+    <section class="wrap hero" aria-labelledby="title">
+      <div class="intro">
+        <div class="eyebrow" data-zh="双手灵巧操作研究">Bimanual manipulation research</div>
+        <h1 id="title">Agentic <br>Dexterity<span aria-hidden="true">.</span></h1>
+        <p data-zh="我们让智能体为两只机械手编写控制器，在仿真中测试，再根据接触和运动记录修改抓握动作。">We let a coding agent write controllers for two robotic hands, test them in simulation, and refine each grasp using contact and motion data.</p>
+        <div class="actions">
+          <a href="#trials" class="button primary" id="watch"><svg class="ico" aria-hidden="true"><use href="#play"/></svg><span data-zh="观看实验">Watch trials</span></a>
+          <a href="#findings" class="button secondary"><span data-zh="查看研究结果">View findings</span><svg class="ico down" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <figure class="gallery" aria-label="RevoBench simulation gallery" data-label="RevoBench 仿真场景">
+        <div class="guides" aria-hidden="true"></div>
+        <img class="scene active" src="media/cube.webp" fetchpriority="high" alt="A simulated five-finger hand holds a colored puzzle cube." data-alt="仿真五指机械手握住彩色魔方。" width="1992" height="1494">
+        <img class="scene" src="media/spin.webp" fetchpriority="low" alt="A simulated hand balances a pen across its fingertips." data-alt="仿真机械手用指尖托起一支笔。" width="1992" height="1494">
+        <img class="scene" src="media/dj.webp" fetchpriority="low" alt="A simulated bimanual robot operates a DJ turntable." data-alt="仿真双臂机器人操作打碟机。" width="1992" height="1494">
+        <figcaption class="gallery-controls">
+          <button class="round" data-step="-1" aria-label="Previous illustration" data-label="上一张插图"><svg class="ico back" aria-hidden="true"><use href="#arrow"/></svg></button>
+          <span aria-live="polite" id="figure-label"><b>01</b> / 03</span>
+          <button class="round" data-step="1" aria-label="Next illustration" data-label="下一张插图"><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </figcaption>
+      </figure>
+    </section>
+  </div>
+
+  <div class="specs">
+    <dl class="wrap" aria-label="RevoBench simulation" data-label="RevoBench 仿真配置">
+      <div><dt data-zh="受控关节">Controlled joints</dt><dd>56</dd></div>
+      <div><dt data-zh="双手压阻通道">Pressure channels</dt><dd>902</dd></div>
+      <div><dt data-zh="控制频率">Control rate</dt><dd>60<small> Hz</small></dd></div>
+      <div><dt data-zh="物理仿真频率">Physics rate</dt><dd>480<small> Hz</small></dd></div>
+    </dl>
+  </div>
+
+  <section class="wrap chapter" id="experiments">
+    <div class="eyebrow" data-zh="01　实验回放">01 &nbsp; Experiments</div>
+    <div class="chapter-head">
+      <h2 data-zh="五项任务，四项通过">The agent solved four of five tasks</h2>
+      <p data-zh="我们让 GPT-6.2 Astra 从头编写控制器。每项任务固定一个初态，最多提交十次，不提供人类示范视频。下方回放的是各项任务最后一次尝试。">GPT-6.2 Astra wrote each controller from scratch. We allowed up to ten attempts on one fixed layout per task, without human demonstration videos. Each replay shows the final attempt.</p>
+    </div>
+    <div class="viewer" id="trials">
+      <div class="player">
+        <div class="screen">
+          <video id="replay" src="media/carry_dutch_oven.mp4" poster="media/start.jpg" playsinline muted controls preload="metadata" aria-label="Carry a pot" aria-describedby="revision"></video>
+          <span class="sim-tag" data-zh="仿真回放　/　60 FPS">Simulation &nbsp;/&nbsp; 60 FPS</span>
+        </div>
+        <div class="trace" hidden>
+          <div class="trace-head">
+            <div class="legend"><span data-zh="接触">Contact</span><span data-zh="接触且物体运动">Moving in contact</span></div>
+            <span id="clock">0.00 s</span>
+          </div>
+          <div class="plot">
+            <svg id="curve" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="track" id="track"></div>
+            <div class="cursor"></div>
+            <input type="range" min="0" max="544" step="1" value="0" id="seek" aria-label="Seek through the contact and speed trace" data-label="拖动接触与速度曲线，逐帧查看">
+          </div>
+          <div class="trace-label"><span data-zh="最大关节指令速度">Peak joint command speed</span><span id="speed"></span></div>
+        </div>
+      </div>
+      <div class="choices">
+        <div id="tasks" role="group" aria-label="Select a task" data-label="选择任务"></div>
+        <p id="revision" aria-live="polite" data-zh="第三次搬锅时，锅中心偏离目标 63.00 毫米。智能体把搬运路径的终点沿 Y 轴平移了 56 毫米，第四次误差降到 29.49 毫米。">The pot landed 63.00 mm from its target on attempt three. Moving the planned endpoint 56 mm along the Y axis reduced the error to 29.49 mm on attempt four.</p>
+      </div>
+    </div>
+    <p class="error" id="load-error" hidden data-zh="无法加载实验数据，请刷新页面。">The trial data could not load. Please refresh the page.</p>
+    <details>
+      <summary><span data-zh="如何阅读回放与评分">How to read the replays and scores</span><svg class="ico" aria-hidden="true"><use href="#plus"/></svg></summary>
+      <div class="notes">
+        <p data-zh="这些视频是按实测关节角和物体位姿原速渲染的仿真回放。曲线表示相邻两条指令间，56 个关节中最大的绝对指令速度，每段回放独立缩放。拖动曲线或用左右键可以逐帧查看。">The replays render recorded joint and object poses at their original speed. At each frame we compute the speed of each of the 56 joint targets from consecutive commands. The curve shows the largest absolute speed, scaled to each replay’s peak. Drag the trace or use the arrow keys to step through frames.</p>
+        <p data-zh="浅蓝表示手接触目标物，深蓝表示接触时同一物体的线速度超过 1 厘米/秒或角速度超过 0.1 弧度/秒。手与物体的接触不一定意味着稳定抓握。">Light blue marks contact between either hand and a target object. Dark blue means the same object was also moving faster than 1 cm/s or rotating faster than 0.1 rad/s. Contact alone does not establish a secure grasp.</p>
+        <p data-zh="每项任务第一次通过全部三项检查即停止。26 次物理提交中，有一次锤钉候选由脚本选取，计入十次上限，但不计入智能体结果。四项通过仅描述这五个固定场景，不能估计新初态下的成功率。">Search stopped at the first attempt that passed all three checks. One scripted hammer attempt counted toward the limit but was excluded from the agent’s results, leaving 25 eligible submissions out of 26. Four solved tasks describe these five layouts only.</p>
+        <p data-zh="另一次固定模板实验中，每项任务只允许选一次参数。无论是否提供评分反馈或人类示范，四种组合中都只有插笔通过。由于搜索预算不同，这两项试验无法单独衡量改写代码的贡献。">In a separate fixed-template pilot, each task got one parameter choice. In each of the four combinations of human demonstrations and critic feedback, only pen insertion passed. The different budgets prevent isolating the effect of rewriting code.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="method" class="method">
+    <div class="wrap chapter">
+      <div class="eyebrow" data-zh="02　研究方法">02 &nbsp; Method</div>
+      <div class="chapter-head">
+        <h2 data-zh="从一次失手到下一版控制器">How a failed grasp changes the code</h2>
+        <p data-zh="RevoHarness 负责组织实验，RevoBench 提供机器人、物理仿真和任务判据。智能体在两次仿真之间修改程序，执行时由控制器每秒发送 60 组关节指令。">RevoHarness runs the experiment. RevoBench supplies the robot, physics and task criteria. The agent edits code between attempts. During a rollout, the controller sends 60 sets of joint commands per second.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <svg class="diagram" viewBox="0 0 110 72" aria-hidden="true">
+            <path d="M10 12h27m-27 24h27m-27 24h27m14-48h7q9 0 9 12t10 12h21M51 36h16M51 60h7q9 0 9-12t10-12"/>
+            <path class="signal" d="M11 12h16m-16 24h7m-7 24h19m61-31 7 7-7 7"/><circle cx="35" cy="12" r="5"/><circle cx="25" cy="36" r="5"/><circle cx="35" cy="60" r="5"/>
+          </svg>
+          <h3 data-zh="限定输入">Choose the inputs</h3>
+          <p data-zh="分别控制智能体能否使用初始物体位姿与尺寸、人类示范帧和触觉数据。评估器保留完整的仿真状态，反馈只提供实验允许的信息。">We vary access to initial object geometry, human demonstration frames and touch. The evaluator keeps the full simulator state and filters its feedback to match the allowed inputs.</p>
+        </li>
+        <li>
+          <svg class="diagram" viewBox="0 0 110 72" aria-hidden="true">
+            <path d="M8 9h78v54H8zM8 22h78M15 15.5h2m6 0h2m6 0h2M35 33l-11 10 11 10m24-20 11 10-11 10"/>
+            <path class="signal" d="M51 31l-8 24M94 22h6v36H89"/>
+          </svg>
+          <h3 data-zh="编写控制器">Write a controller</h3>
+          <p data-zh="智能体规划手掌路径与手指闭合动作，输出 56 个关节的绝对目标角。仿真器在每条指令执行前记录观测，以便重建手与物体的接触过程。">The agent plans palm paths and finger closure. It commands 56 joint angles across two arms and two hands. The simulator records observations before each command so we can reconstruct the contact sequence.</p>
+        </li>
+        <li>
+          <svg class="diagram" viewBox="0 0 110 72" aria-hidden="true">
+            <path d="M78 15A28 28 0 1 0 81 56M78 4v12H65M12 36h15m59 0h13"/>
+            <path class="signal" d="M28 36h11l6-11 9 24 8-34 6 21h18"/>
+          </svg>
+          <h3 data-zh="检查与修订">Check and revise</h3>
+          <p data-zh="一次有效尝试必须同时满足物体状态、指定接触和关节指令速度要求。若某项未通过，智能体读取上一轮记录，修改代码后从同一初态重试。">A trial must meet the task goal, maintain the required contact and respect joint command speed limits. If a check fails, the agent uses the last trace to revise its code and retries from the same start.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap chapter" id="findings">
+    <div class="eyebrow" data-zh="03　研究结果">03 &nbsp; Findings</div>
+    <div class="chapter-head">
+      <h2 data-zh="触觉、搜索预算与策略学习">Touch, search budgets and learning</h2>
+      <p data-zh="以下三项先导实验各自使用独立的任务和评估方案，结果均来自仿真。">Three separate simulation pilots tested how a robot handles a tool, how many revisions fit into a token budget and what a policy can learn from successful runs.</p>
+    </div>
+    <article class="study">
+      <div>
+        <h3 data-zh="锤子抬高了，钉子仍然没动">A higher lift still fell short of a strike</h3>
+        <p data-zh="在两组各 30 次的搜索中，无触觉时最高抬升约 14 毫米，有触觉时最高抬升 173.1 毫米。有触觉组有 7 次进入瞄准阶段。两组都没有把钉子敲进去。">Across two 30-attempt searches, the best lift reached 173.1 mm with fingertip feedback and about 14 mm without it. Seven touch-enabled attempts reached the aiming stage. Neither search drove the nail.</p>
+        <p class="fine" data-zh="两组都参考了人类视频。图中是各组最大值，不能据此推断每次尝试的平均收益。">Both searches used a human video reference. These are peak heights across attempts, so they cannot tell us the average gain from touch.</p>
+      </div>
+      <figure class="chart">
+        <figcaption data-zh="锤子最大抬升高度">Peak hammer lift</figcaption>
+        <div class="bar-row"><span data-zh="无触觉">Without touch</span><b>14.0 mm</b></div>
+        <div class="rail"><div class="gray" style="width:7%"></div></div>
+        <div class="bar-row"><span data-zh="有触觉">With touch</span><b>173.1 mm</b></div>
+        <div class="rail"><div style="width:86.55%"></div></div>
+        <div class="axis"><span>0</span><span>100</span><span>200 mm</span></div>
+      </figure>
+    </article>
+    <article class="study">
+      <div>
+        <h3 data-zh="15 项搜索的剩余预算不足以再试一次">Token budgets limited retries on 15 tasks</h3>
+        <p data-zh="在另一组 16 项任务中，我们同时提供了场景几何、人类示范帧和双手共 902 路压力数据。15 项任务在 4 至 8 次提交后，预算已不足以支持下一轮。只有开合订书机在第 3 次通过，用了 71,367 个 token。">In 16 other tasks, we supplied geometry, human video frames and 902 channels of pressure data. For 15 tasks, the remaining budget could not cover another round after four to eight attempts. Only the stapler task passed, on attempt three using 71,367 tokens.</p>
+        <p class="fine" data-zh="每项上限为 25 万 token。缺少用量回执时预留保守上界。这一组没有做关闭单一输入的配对对照。">Each task had 250,000 tokens. We reserved a conservative allowance for requests with missing usage receipts. This pilot did not isolate the cost of each input.</p>
+      </div>
+      <figure class="chart budget">
+        <figcaption data-zh="每项任务在停止前的提交次数">Attempts before stopping</figcaption>
+        <div id="budget-chart" role="group" aria-label="Explore all 16 tasks" data-label="逐一查看 16 个任务"></div>
+        <div class="readout" id="budget-detail" aria-live="polite"></div>
+        <div class="legend"><span data-zh="预算不足">Budget limit</span><span data-zh="通过">Passed</span></div>
+      </figure>
+    </article>
+    <article class="study policies">
+      <div>
+        <h3 data-zh="生成示范能训练出怎样的策略？">What do policies learn from generated demonstrations?</h3>
+        <p data-zh="我们移除仿真中的特权几何信息，分别用每项任务 50 条生成示范或 50 条人工遥操作示范训练策略。三种模型在四项任务上的平均成功率都以生成示范更高。差距因任务而异，ACT 和扩散策略在两种训练集上的叠块成功率均为零。">We trained policies on 50 demonstrations per task, either generated by verified controllers or recorded through teleoperation. The policies had no access to privileged geometry. All three models scored higher on average with generated data. Stacking remained hard. ACT and Diffusion Policy both scored zero on it with either dataset.</p>
+        <p class="fine" data-zh="每种配置使用一个训练随机种子，每项任务在训练范围内的 25 个相同未见初态上闭环评估。均值对四项任务等权计算。">Each configuration used one training seed. We evaluated the policies on 25 shared, unseen starts per task within the training range. The mean weights all four tasks equally.</p>
+      </div>
+      <figure class="chart">
+        <div class="chart-title">
+          <label for="policy-task" data-zh="策略成功率">Policy success</label>
+          <select id="policy-task">
+            <option value="mean" data-zh="四项平均">Four-task mean</option>
+            <option value="lift_carton" data-zh="搬纸箱">Carton lift</option>
+            <option value="carry_dutch_oven" data-zh="双手搬锅">Pot carry</option>
+            <option value="stack_blocks" data-zh="叠积木">Block stacking</option>
+            <option value="hammer" data-zh="锤钉">Hammering</option>
+          </select>
+        </div>
+        <div class="legend"><span data-zh="遥操作示范">Teleoperated</span><span data-zh="生成示范">Generated</span></div>
+        <div id="policy-chart" aria-live="polite"></div>
+      </figure>
+    </article>
+    <div class="scope">
+      <div>
+        <h3 data-zh="这些实验还不能回答什么？">What remains open?</h3>
+        <p data-zh="这些结果还不能说明智能体能否把一个任务中的修订复用到另一个任务，也不能推断真机成功率。下一步需要在相同预算和多种初态下做配对实验，并在实体机器人上独立验证。">Can a repair learned on one task help on another? Will it transfer to real hands? Answering those questions takes matched budgets, more starting poses and separate hardware trials.</p>
+      </div>
+      <a class="button secondary" href="study.json" download="agentic-dexterity-pilots.json"><svg class="ico" aria-hidden="true"><use href="#download"/></svg><span data-zh="下载实验数据">Download data</span></a>
+    </div>
+  </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a href="#top" class="brand"><img src="mark.svg" alt="" width="28" height="28">Agentic Dexterity</a>
+      <a href="https://davidlxu.github.io/RevoBench-Web/">RevoBench <svg class="ico" aria-hidden="true"><use href="#out"/></svg></a>
+      <a href="https://github.com/DavidLXu/agenticdexterity-web"><span data-zh="网站源码">Site source</span><svg class="ico" aria-hidden="true"><use href="#out"/></svg></a>
+      <a class="round" href="#top" aria-label="Back to top" data-label="回到顶部"><svg class="ico up" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </footer>
+</body>
+</html>
